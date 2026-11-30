@@ -3,7 +3,6 @@ import type { Handle, ServerInit } from '@sveltejs/kit'
 import { assertEncryptionConfig, decryptToken, encryptToken } from '@/lib/server/crypto'
 
 const POCKETBASE_URL =
-	process.env.POCKETBASE_INTERNAL_URL ||
 	process.env.POCKETBASE_URL ||
 	process.env.VITE_POCKETBASE_URL ||
 	'http://127.0.0.1:8090'

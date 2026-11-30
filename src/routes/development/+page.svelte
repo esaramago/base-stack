@@ -134,12 +134,6 @@ docker compose down`
             <td>Public URL used by the client-side browser to contact PocketBase</td>
           </tr>
           <tr>
-            <td><code>POCKETBASE_INTERNAL_URL</code></td>
-            <td><em>(falls back to <code>VITE_POCKETBASE_URL</code>)</em></td>
-            <td><code>http://pocketbase:8090</code></td>
-            <td>Internal URL used by SSR to reach PocketBase over the Docker network</td>
-          </tr>
-          <tr>
             <td><code>TOKEN_ENCRYPTION_KEY</code></td>
             <td><em>(dev fallback)</em></td>
             <td><strong>Required</strong> (32+ chars)</td>

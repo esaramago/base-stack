@@ -34,7 +34,6 @@ cp .env.example .env
 | :--- | :--- | :--- | :--- |
 | `POCKETBASE_PORT` | `8090` | `8090` | Host port mapped to the PocketBase container |
 | `VITE_POCKETBASE_URL` | `http://localhost:8090` | `https://pb.yourdomain.com` | Public URL used by the client browser to contact PocketBase |
-| `POCKETBASE_INTERNAL_URL` | *(falls back to `VITE_POCKETBASE_URL`)* | `http://pocketbase:8090` | Internal URL used by SSR to reach PocketBase over the Docker network |
 | `TOKEN_ENCRYPTION_KEY` | *(dev fallback)* | **Required** (32+ random chars) | Secret key used to encrypt auth tokens stored in `HttpOnly` cookies |
 
 ### 3. Start the Development Environment
