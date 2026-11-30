@@ -4,7 +4,7 @@
     "name": "Emanuel Saramago",
     "email": "dev@emanuelsaramago.com"
   },
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "scripts": {
     "dev": "docker compose up -d pocketbase && vite dev",
