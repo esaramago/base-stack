@@ -25,7 +25,7 @@ describe('crypto token encryption', () => {
     expect(decryptToken(encryptedWithOld)).toBe('rotated-jwt-token')
   })
 
-  it('throws in production when TOKEN_ENCRYPTION_KEY is missing or default', () => {
+  it('throws in production when TOKEN_ENCRYPTION_KEY is missing, too short, or default', () => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('TOKEN_ENCRYPTION_KEY', '')
     vi.stubEnv('ENCRYPTION_KEY', '')
@@ -33,8 +33,15 @@ describe('crypto token encryption', () => {
 
     expect(() => assertEncryptionConfig()).toThrow(/TOKEN_ENCRYPTION_KEY/)
 
+    vi.stubEnv('TOKEN_ENCRYPTION_KEY', 'too-short-secret')
+    expect(() => assertEncryptionConfig()).toThrow(/TOKEN_ENCRYPTION_KEY/)
+
     vi.stubEnv('TOKEN_ENCRYPTION_KEY', 'default-token-encryption-secret-key-32')
     expect(() => assertEncryptionConfig()).toThrow(/TOKEN_ENCRYPTION_KEY/)
+  })
+
+  it('rejects unencrypted plaintext tokens', () => {
+    expect(decryptToken('header.payload.signature')).toBe('')
   })
 
   it('rejects tokens encrypted with the default insecure fallback key in production', () => {

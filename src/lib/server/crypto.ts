@@ -2,15 +2,17 @@ import crypto from 'node:crypto'
 import { building } from '$app/environment'
 
 const DEFAULT_INSECURE_SECRET = 'default-token-encryption-secret-key-32'
+const MIN_SECRET_LENGTH = 32
 const ALGORITHM = 'aes-256-gcm'
 const IV_LENGTH = 12
 const AUTH_TAG_LENGTH = 16
 
 function getConfiguredSecret(): string | undefined {
   return (
-    process.env.TOKEN_ENCRYPTION_KEY ||
-    process.env.ENCRYPTION_KEY ||
-    process.env.POCKETBASE_SECRET
+    process.env.TOKEN_ENCRYPTION_KEY?.trim() ||
+    process.env.ENCRYPTION_KEY?.trim() ||
+    process.env.POCKETBASE_SECRET?.trim() ||
+    undefined
   )
 }
 
@@ -24,9 +26,9 @@ export function assertEncryptionConfig(): void {
   const secret = getConfiguredSecret()
 
   if (process.env.NODE_ENV === 'production') {
-    if (!secret || secret.trim() === '' || secret === DEFAULT_INSECURE_SECRET) {
+    if (!secret || secret.length < MIN_SECRET_LENGTH || secret === DEFAULT_INSECURE_SECRET) {
       throw new Error(
-        'TOKEN_ENCRYPTION_KEY environment variable is required in production and cannot use the default fallback key.'
+        `TOKEN_ENCRYPTION_KEY environment variable is required in production, must be at least ${MIN_SECRET_LENGTH} characters, and cannot use the default fallback key.`
       )
     }
   }
@@ -35,7 +37,7 @@ export function assertEncryptionConfig(): void {
 function getEncryptionKey(): Buffer {
   assertEncryptionConfig()
   const secret = getConfiguredSecret()
-  return deriveKey(secret && secret.trim() !== '' ? secret : DEFAULT_INSECURE_SECRET)
+  return deriveKey(secret || DEFAULT_INSECURE_SECRET)
 }
 
 function getCandidateKeys(): Buffer[] {
@@ -43,9 +45,10 @@ function getCandidateKeys(): Buffer[] {
   const seen = new Set<string>()
 
   const addSecret = (secret?: string | null) => {
-    if (!secret || secret.trim() === '') return
-    if (process.env.NODE_ENV === 'production' && secret === DEFAULT_INSECURE_SECRET) return
-    const key = deriveKey(secret)
+    const normalized = secret?.trim()
+    if (!normalized) return
+    if (process.env.NODE_ENV === 'production' && normalized === DEFAULT_INSECURE_SECRET) return
+    const key = deriveKey(normalized)
     const hex = key.toString('hex')
     if (!seen.has(hex)) {
       seen.add(hex)
@@ -90,10 +93,8 @@ export function encryptToken(token: string): string {
 }
 
 export function decryptToken(value: string | null | undefined): string {
-  if (!value) return ''
-  // Backwards compatibility for unencrypted tokens (still verified by PocketBase JWT signature)
-  if (!value.startsWith('enc:v1:')) {
-    return value
+  if (!value || !value.startsWith('enc:v1:')) {
+    return ''
   }
 
   try {

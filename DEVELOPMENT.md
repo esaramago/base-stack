@@ -33,7 +33,7 @@ cp .env.example .env
 | Variable | Default (Local) | Production (Coolify) | Description |
 | :--- | :--- | :--- | :--- |
 | `POCKETBASE_PORT` | `8090` | `8090` | Host port mapped to the PocketBase container |
-| `VITE_POCKETBASE_URL` | `http://localhost:8090` | `https://pb.yourdomain.com` | Public URL used by the client browser to contact PocketBase |
+| `POCKETBASE_URL` | `http://localhost:8090` | `http://pocketbase:8090` | PocketBase URL used by SvelteKit server hooks and actions |
 | `TOKEN_ENCRYPTION_KEY` | *(dev fallback)* | **Required** (32+ random chars) | Secret key used to encrypt auth tokens stored in `HttpOnly` cookies |
 
 ### 3. Start the Development Environment
@@ -105,7 +105,7 @@ To maintain code quality and consistency across projects, adhere to the followin
   ```
 
 ### 3. Backend & Authentication Flow (PocketBase)
-- **Server-Driven Auth (`HttpOnly` + Encrypted Cookies):** Handled automatically in `src/hooks.server.ts` and exposed to pages via `src/routes/+layout.server.ts`. Incoming `pb_auth` cookies are decrypted on the server, validated/refreshed against PocketBase, and re-encrypted as `HttpOnly` cookies on every response:
+- **Server-Driven Auth (`HttpOnly` + Encrypted Cookies):** Handled automatically in `src/hooks.server.ts` and exposed to pages via `src/routes/+layout.server.ts`. Incoming `pb_auth` cookies are decrypted on the server, refreshed against PocketBase when near expiration, and re-encrypted as `HttpOnly` cookies whenever the auth state changes:
   ```svelte
   <script lang="ts">
     import { page } from '$app/state'
@@ -149,7 +149,7 @@ When deploying to Coolify:
 1. **Application Type:** Select **Docker Compose** (pointing to `docker-compose.yml`) or deploy the SvelteKit app via **Dockerfile** alongside a standalone PocketBase service.
 2. **Persistent Storage:** Ensure the volume `pb_data` is mounted to `/pb_data` in the PocketBase container so database records and uploaded files persist across redeployments.
 3. **Environment Variables:** Set production values in Coolify:
-   - `VITE_POCKETBASE_URL`: Public domain URL (e.g., `https://pb.yourdomain.com`)
+   - `POCKETBASE_URL`: PocketBase service URL (defaults to `http://pocketbase:8090` in Docker Compose, or your standalone PocketBase URL)
    - `TOKEN_ENCRYPTION_KEY`: Strong random secret (minimum 32 characters)
    - `PORT`: (Optional, defaults to `3000`)
 
@@ -157,7 +157,7 @@ When deploying to Coolify:
 
 ## 🔧 Troubleshooting & Tips
 
-- **PocketBase Port Conflict:** If port `8090` is already in use on your machine, change `POCKETBASE_PORT` and `VITE_POCKETBASE_URL` in `.env` (e.g. `POCKETBASE_PORT=8091` and `VITE_POCKETBASE_URL=http://localhost:8091`).
+- **PocketBase Port Conflict:** If port `8090` is already in use on your machine, change `POCKETBASE_PORT` and `POCKETBASE_URL` in `.env` (e.g. `POCKETBASE_PORT=8091` and `POCKETBASE_URL=http://localhost:8091`).
 - **Stopping Background PocketBase:** If you want to stop the local PocketBase service after development:
   ```bash
   docker compose stop pocketbase

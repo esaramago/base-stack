@@ -128,10 +128,10 @@ docker compose down`
             <td>Host port mapped to the PocketBase container</td>
           </tr>
           <tr>
-            <td><code>VITE_POCKETBASE_URL</code></td>
+            <td><code>POCKETBASE_URL</code></td>
             <td><code>http://localhost:8090</code></td>
-            <td><code>https://pb.yourdomain.com</code></td>
-            <td>Public URL used by the client-side browser to contact PocketBase</td>
+            <td><code>http://pocketbase:8090</code></td>
+            <td>PocketBase URL used by SvelteKit server hooks and actions</td>
           </tr>
           <tr>
             <td><code>TOKEN_ENCRYPTION_KEY</code></td>
@@ -288,7 +288,7 @@ docker compose down`
         <li><strong>Persistent Storage:</strong> Ensure the volume <code>pb_data</code> is mounted to <code>/pb_data</code> in the PocketBase container so database records and uploaded files persist across redeployments.</li>
         <li><strong>Environment Variables:</strong> Set production values in Coolify:
           <ul>
-            <li><code>VITE_POCKETBASE_URL</code>: Public domain URL (e.g., <code>https://pb.yourdomain.com</code>)</li>
+            <li><code>POCKETBASE_URL</code>: PocketBase service URL (defaults to <code>http://pocketbase:8090</code> in Docker Compose, or your standalone PocketBase URL)</li>
             <li><code>TOKEN_ENCRYPTION_KEY</code>: Strong random secret (minimum 32 characters)</li>
             <li><code>PORT</code>: (Optional, defaults to <code>3000</code>)</li>
           </ul>
@@ -307,7 +307,7 @@ docker compose down`
     <ul>
       <li>
         <Grid direction="column" gap="xs">
-          <span><strong>PocketBase Port Conflict:</strong> If port <code>8090</code> is already in use on your machine, change <code>POCKETBASE_PORT</code> and <code>VITE_POCKETBASE_URL</code> in <code>.env</code> (e.g. <code>POCKETBASE_PORT=8091</code> and <code>VITE_POCKETBASE_URL=http://localhost:8091</code>).</span>
+          <span><strong>PocketBase Port Conflict:</strong> If port <code>8090</code> is already in use on your machine, change <code>POCKETBASE_PORT</code> and <code>POCKETBASE_URL</code> in <code>.env</code> (e.g. <code>POCKETBASE_PORT=8091</code> and <code>POCKETBASE_URL=http://localhost:8091</code>).</span>
         </Grid>
       </li>
       <li>
