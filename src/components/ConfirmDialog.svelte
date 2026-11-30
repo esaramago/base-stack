@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms'
   import type { Snippet } from 'svelte'
+  import '@awesome.me/webawesome/dist/components/dialog/dialog.js'
   import Grid from '@/components/Grid.svelte'
   import { onlySelf } from '@/lib/events'
 
@@ -48,10 +49,6 @@
     }
   }
 
-  function handleFormSubmit() {
-    onconfirm?.()
-  }
-
   function handleAfterHide() {
     if (open) {
       open = false
@@ -59,6 +56,35 @@
     }
   }
 </script>
+
+{#snippet dialogBody(isFormSubmit: boolean)}
+  <Grid direction="column" gap="l">
+    {#if message}
+      <p>{message}</p>
+    {/if}
+    {#if children}
+      {@render children()}
+    {/if}
+
+    <Grid justify="end" gap="s">
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <wa-button variant="neutral" type="button" onclick={handleCancel}>
+        {cancelLabel}
+      </wa-button>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <wa-button
+        variant={confirmVariant}
+        type={isFormSubmit ? 'submit' : 'button'}
+        onclick={isFormSubmit ? undefined : handleConfirm}
+        loading={loading || isSubmitting}
+      >
+        {confirmLabel}
+      </wa-button>
+    </Grid>
+  </Grid>
+{/snippet}
 
 <wa-dialog
   label={title}
@@ -69,58 +95,21 @@
     <form
       method="POST"
       {action}
-      onsubmit={handleFormSubmit}
       use:enhance={() => {
         isSubmitting = true
         return async ({ result, update }) => {
           isSubmitting = false
-          await update()
-          if (result.type === 'success') {
+          if (result.type === 'success' || result.type === 'redirect') {
             open = false
             onconfirm?.()
           }
+          await update()
         }
       }}
     >
-      <Grid direction="column" gap="l">
-        {#if message}
-          <p>{message}</p>
-        {/if}
-        {#if children}
-          {@render children()}
-        {/if}
-
-        <Grid justify="end" gap="s">
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <wa-button variant="neutral" type="button" onclick={handleCancel}>
-            {cancelLabel}
-          </wa-button>
-          <wa-button variant={confirmVariant} type="submit" loading={loading || isSubmitting}>
-            {confirmLabel}
-          </wa-button>
-        </Grid>
-      </Grid>
+      {@render dialogBody(true)}
     </form>
   {:else}
-    <Grid direction="column" gap="l">
-      {#if message}
-        <p>{message}</p>
-      {/if}
-      {#if children}
-        {@render children()}
-      {/if}
-
-      <Grid justify="end" gap="s">
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <wa-button variant="neutral" type="button" onclick={handleCancel}>
-          {cancelLabel}
-        </wa-button>
-        <wa-button variant={confirmVariant} type="button" onclick={handleConfirm} loading={loading || isSubmitting}>
-          {confirmLabel}
-        </wa-button>
-      </Grid>
-    </Grid>
+    {@render dialogBody(false)}
   {/if}
 </wa-dialog>

@@ -26,12 +26,12 @@
 
   const webAwesomeImportSnippet = `import '@awesome.me/webawesome/dist/components/dialog/dialog.js'`
 
-  const pocketBaseClientSnippet = `<${'script'} lang="ts">
-  import { pb, currentUser } from '@/lib/pocketbase'
+  const pocketBaseAuthSnippet = `<${'script'} lang="ts">
+  import { page } from '$app/state'
 <${'/script'}>
 
-{#if $currentUser}
-  <p>Logged in as: {$currentUser.email}</p>
+{#if page.data.user}
+  <p>Logged in as: {page.data.user.email}</p>
 {/if}`
 
   const dockerTestingSnippet = `# Build and start both Web app and PocketBase
@@ -132,6 +132,18 @@ docker compose down`
             <td><code>http://localhost:8090</code></td>
             <td><code>https://pb.yourdomain.com</code></td>
             <td>Public URL used by the client-side browser to contact PocketBase</td>
+          </tr>
+          <tr>
+            <td><code>POCKETBASE_INTERNAL_URL</code></td>
+            <td><em>(falls back to <code>VITE_POCKETBASE_URL</code>)</em></td>
+            <td><code>http://pocketbase:8090</code></td>
+            <td>Internal URL used by SSR to reach PocketBase over the Docker network</td>
+          </tr>
+          <tr>
+            <td><code>TOKEN_ENCRYPTION_KEY</code></td>
+            <td><em>(dev fallback)</em></td>
+            <td><strong>Required</strong> (32+ chars)</td>
+            <td>Secret key used to encrypt auth tokens in <code>HttpOnly</code> cookies</td>
           </tr>
         </tbody>
       </table>
@@ -238,14 +250,14 @@ docker compose down`
       <h3>3. Backend & Authentication Flow (PocketBase)</h3>
       <ul>
         <li>
-          <strong>Client-Side:</strong> Use the <code>pb</code> instance and the reactive <code>currentUser</code> store from <code>src/lib/pocketbase.ts</code>:
+          <strong>Server-Driven Auth (<code>HttpOnly</code> + Encrypted Cookies):</strong> Handled automatically in <code>src/hooks.server.ts</code> and exposed to pages via <code>src/routes/+layout.server.ts</code>:
         </li>
       </ul>
-      <CodeBlock code={pocketBaseClientSnippet} language="svelte" />
+      <CodeBlock code={pocketBaseAuthSnippet} language="svelte" />
 
       <ul>
         <li>
-          <strong>Server-Side (SSR):</strong> Handled automatically in <code>src/hooks.server.ts</code>. It loads auth cookies from incoming requests, checks token validity, refreshes sessions when possible, and passes <code>event.locals.pb</code> and <code>event.locals.user</code> to SvelteKit endpoints and load functions.
+          <strong>Server Endpoints & Actions:</strong> Access the authenticated PocketBase instance and user record via <code>event.locals.pb</code> and <code>event.locals.user</code>.
         </li>
         <li>
           <strong>Database Migrations:</strong> Configured via <code>--migrationsDir=/pb_migrations</code> and <code>--automigrate=true</code> in <code>docker-compose.yml</code>. Schema changes made in the PocketBase Admin UI generate JavaScript migration files in <code>./pb_migrations/</code>. When committed to git and deployed, PocketBase automatically runs any pending migrations on startup.
@@ -283,6 +295,7 @@ docker compose down`
         <li><strong>Environment Variables:</strong> Set production values in Coolify:
           <ul>
             <li><code>VITE_POCKETBASE_URL</code>: Public domain URL (e.g., <code>https://pb.yourdomain.com</code>)</li>
+            <li><code>TOKEN_ENCRYPTION_KEY</code>: Strong random secret (minimum 32 characters)</li>
             <li><code>PORT</code>: (Optional, defaults to <code>3000</code>)</li>
           </ul>
         </li>

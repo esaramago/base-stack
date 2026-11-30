@@ -1,11 +1,21 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { decryptToken, encryptToken } from '@/lib/server/crypto'
 
 const mockLoadFromCookie = vi.fn()
 const mockExportToCookie = vi.fn(() => 'pb_auth=mock-cookie')
-const mockClear = vi.fn()
+const mockClear = vi.fn(() => {
+  mockToken = ''
+  mockRecord = null
+  mockIsValid = false
+})
+const mockSave = vi.fn((token: string, record: Record<string, unknown> | null) => {
+  mockToken = token
+  mockRecord = record
+})
 const mockAuthRefresh = vi.fn()
 
 let mockIsValid = false
+let mockToken = ''
 let mockRecord: Record<string, unknown> | null = null
 
 vi.mock('pocketbase', () => {
@@ -15,6 +25,10 @@ vi.mock('pocketbase', () => {
         loadFromCookie: mockLoadFromCookie,
         exportToCookie: mockExportToCookie,
         clear: mockClear,
+        save: mockSave,
+        get token() {
+          return mockToken
+        },
         get isValid() {
           return mockIsValid
         },
@@ -31,14 +45,21 @@ vi.mock('pocketbase', () => {
 
 import { handle } from './hooks.server'
 
+function createFakeJwt(expSeconds: number): string {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')
+  const payload = Buffer.from(JSON.stringify({ id: 'user_123', exp: expSeconds })).toString('base64url')
+  return `${header}.${payload}.signature`
+}
+
 describe('hooks.server handle', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockIsValid = false
+    mockToken = ''
     mockRecord = null
   })
 
-  it('loads auth state from cookie and sets response cookie when unauthenticated', async () => {
+  it('loads auth state from cookie and sets HttpOnly response cookie when unauthenticated', async () => {
     const event = {
       locals: {} as App.Locals,
       request: new Request('http://localhost/', {
@@ -53,24 +74,79 @@ describe('hooks.server handle', () => {
     expect(mockLoadFromCookie).toHaveBeenCalledWith('pb_auth=initial')
     expect(mockAuthRefresh).not.toHaveBeenCalled()
     expect(event.locals.user).toBeNull()
+    expect(mockExportToCookie).toHaveBeenCalledWith(
+      expect.objectContaining({
+        httpOnly: true,
+        sameSite: 'lax'
+      })
+    )
     expect(response.headers.get('set-cookie')).toBe('pb_auth=mock-cookie')
   })
 
-  it('refreshes auth token when authStore is valid', async () => {
-    mockIsValid = true
-    mockRecord = { id: 'user_123', email: 'test@example.com' }
+  it('decrypts incoming token, refreshes auth, and re-encrypts token with JWT expiration', async () => {
+    const expSeconds = 1893456000
+    const rawJwt = createFakeJwt(expSeconds)
+    const encryptedIncoming = encryptToken(rawJwt)
+
+    mockLoadFromCookie.mockImplementationOnce(() => {
+      mockToken = encryptedIncoming
+      mockRecord = { id: 'user_123', email: 'test@example.com' }
+      mockIsValid = true
+    })
 
     const event = {
       locals: {} as App.Locals,
-      request: new Request('http://localhost/')
+      request: new Request('http://localhost/', {
+        headers: { cookie: 'pb_auth=encrypted' }
+      })
     } as Parameters<typeof handle>[0]['event']
 
     const resolve = vi.fn(async () => new Response('ok'))
 
     await handle({ event, resolve })
 
+    expect(mockSave).toHaveBeenNthCalledWith(1, rawJwt, {
+      id: 'user_123',
+      email: 'test@example.com'
+    })
     expect(mockAuthRefresh).toHaveBeenCalledOnce()
     expect(event.locals.user).toEqual({ id: 'user_123', email: 'test@example.com' })
+
+    const outgoingEncrypted = mockSave.mock.calls[1]?.[0] as string
+    expect(outgoingEncrypted.startsWith('enc:v1:')).toBe(true)
+    expect(decryptToken(outgoingEncrypted)).toBe(rawJwt)
+    expect(mockExportToCookie).toHaveBeenCalledWith(
+      expect.objectContaining({
+        httpOnly: true,
+        sameSite: 'lax',
+        expires: new Date(expSeconds * 1000)
+      })
+    )
+  })
+
+  it('clears authStore if encrypted cookie token cannot be decrypted', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mockLoadFromCookie.mockImplementationOnce(() => {
+      mockToken = 'enc:v1:000000000000000000000000:00000000000000000000000000000000:deadbeef'
+      mockRecord = { id: 'user_123' }
+      mockIsValid = true
+    })
+
+    const event = {
+      locals: {} as App.Locals,
+      request: new Request('http://localhost/', {
+        headers: { cookie: 'pb_auth=tampered' }
+      })
+    } as Parameters<typeof handle>[0]['event']
+
+    const resolve = vi.fn(async () => new Response('ok'))
+
+    await handle({ event, resolve })
+
+    expect(mockClear).toHaveBeenCalledOnce()
+    expect(mockAuthRefresh).not.toHaveBeenCalled()
+    expect(event.locals.user).toBeNull()
+    warnSpy.mockRestore()
   })
 
   it('clears authStore if authRefresh fails', async () => {

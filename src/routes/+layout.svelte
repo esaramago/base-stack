@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state'
   import '@/css/main.css'
   import '@awesome.me/webawesome/dist/styles/webawesome.css'
   import '@awesome.me/webawesome/dist/components/badge/badge.js'
@@ -9,12 +10,20 @@
   import Sidebar from '@/components/Sidebar.svelte'
   import Footer from '@/components/Footer.svelte'
   import { dev } from '$app/environment'
-  import { UMAMI_URL, UMAMI_WEBSITE_ID } from '@/lib/config'
+  import { UMAMI_URL, UMAMI_WEBSITE_ID, WEBSITE_TITLE } from '@/lib/config'
+  import type { NavItem } from '@/types/navigation'
+  import type { LayoutProps } from './$types'
 
-  let { data, children } = $props()
+  let { data, children }: LayoutProps = $props()
+
+  const navItems: NavItem[] = [
+    { label: 'Home', href: '/' },
+    { label: 'Development', href: '/development' }
+  ]
 </script>
 
 <svelte:head>
+  <title>{page.data.title ?? WEBSITE_TITLE}</title>
   {#if !dev && UMAMI_URL && UMAMI_WEBSITE_ID}
     <script
       defer
@@ -26,7 +35,7 @@
 
 <div class={['wrapper', data.user ? 'logged-in' : '']}>
   {#if data.user}
-    <Sidebar>
+    <Sidebar items={navItems}>
       <p>Modern, opinionated starter template for rapid development with SvelteKit, PocketBase, Docker, and WebAwesome, ready for production on Coolify.</p>
     </Sidebar>
   {/if}

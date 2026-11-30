@@ -34,6 +34,8 @@ cp .env.example .env
 | :--- | :--- | :--- | :--- |
 | `POCKETBASE_PORT` | `8090` | `8090` | Host port mapped to the PocketBase container |
 | `VITE_POCKETBASE_URL` | `http://localhost:8090` | `https://pb.yourdomain.com` | Public URL used by the client browser to contact PocketBase |
+| `POCKETBASE_INTERNAL_URL` | *(falls back to `VITE_POCKETBASE_URL`)* | `http://pocketbase:8090` | Internal URL used by SSR to reach PocketBase over the Docker network |
+| `TOKEN_ENCRYPTION_KEY` | *(dev fallback)* | **Required** (32+ random chars) | Secret key used to encrypt auth tokens stored in `HttpOnly` cookies |
 
 ### 3. Start the Development Environment
 
@@ -104,17 +106,17 @@ To maintain code quality and consistency across projects, adhere to the followin
   ```
 
 ### 3. Backend & Authentication Flow (PocketBase)
-- **Client-Side:** Use the `pb` instance and the reactive `currentUser` store from `src/lib/pocketbase.ts`:
+- **Server-Driven Auth (`HttpOnly` + Encrypted Cookies):** Handled automatically in `src/hooks.server.ts` and exposed to pages via `src/routes/+layout.server.ts`. Incoming `pb_auth` cookies are decrypted on the server, validated/refreshed against PocketBase, and re-encrypted as `HttpOnly` cookies on every response:
   ```svelte
   <script lang="ts">
-    import { pb, currentUser } from '@/lib/pocketbase'
+    import { page } from '$app/state'
   </script>
 
-  {#if $currentUser}
-    <p>Logged in as: {$currentUser.email}</p>
+  {#if page.data.user}
+    <p>Logged in as: {page.data.user.email}</p>
   {/if}
   ```
-- **Server-Side (SSR):** Handled automatically in `src/hooks.server.ts`. It loads auth cookies from incoming requests, checks token validity, refreshes sessions when possible, and passes `event.locals.pb` and `event.locals.user` to SvelteKit endpoints and load functions.
+- **Server Endpoints & Actions:** Access the authenticated PocketBase instance and user record via `event.locals.pb` and `event.locals.user`.
 - **Database Migrations:** Configured via `--migrationsDir=/pb_migrations` and `--automigrate=true` in `docker-compose.yml`. Schema changes made in the PocketBase Admin UI generate JavaScript migration files in `./pb_migrations/`. When committed to git and deployed, PocketBase automatically runs any pending migrations on startup.
 
 ---
@@ -149,6 +151,7 @@ When deploying to Coolify:
 2. **Persistent Storage:** Ensure the volume `pb_data` is mounted to `/pb_data` in the PocketBase container so database records and uploaded files persist across redeployments.
 3. **Environment Variables:** Set production values in Coolify:
    - `VITE_POCKETBASE_URL`: Public domain URL (e.g., `https://pb.yourdomain.com`)
+   - `TOKEN_ENCRYPTION_KEY`: Strong random secret (minimum 32 characters)
    - `PORT`: (Optional, defaults to `3000`)
 
 ---

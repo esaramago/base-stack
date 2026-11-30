@@ -13,6 +13,7 @@ services:
       - PORT=3000
       - VITE_POCKETBASE_URL=${VITE_POCKETBASE_URL:-http://localhost:8090}
       - POCKETBASE_INTERNAL_URL=${POCKETBASE_INTERNAL_URL:-http://pocketbase:8090}
+      - TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY}
     depends_on:
       - pocketbase
 
