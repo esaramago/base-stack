@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import { env } from '$env/dynamic/public'
+  import { PUBLIC_BASE_URL } from '$app/env/public'
   import { WEBSITE_TITLE } from '@/lib/config'
 
   interface Props {
@@ -27,7 +27,7 @@
   )
 
   const baseOrigin = $derived(
-    (env.PUBLIC_BASE_URL || page.url.origin).replace(/\/$/, '')
+    (PUBLIC_BASE_URL || page.url.origin).replace(/\/$/, '')
   )
   const resolvedCanonical = $derived(
     canonicalUrl || `${baseOrigin}${page.url.pathname}`

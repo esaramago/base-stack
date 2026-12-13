@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { building } from '$app/environment'
+import { building } from '$app/env'
 
 const DEFAULT_INSECURE_SECRET = 'default-token-encryption-secret-key-32'
 const MIN_SECRET_LENGTH = 32
