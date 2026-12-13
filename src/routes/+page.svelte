@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Grid from '@/components/Grid.svelte'
-  import HeadMeta from '@/components/HeadMeta.svelte'
+  import Grid from '#/components/Grid.svelte'
+  import HeadMeta from '#/components/HeadMeta.svelte'
 
   interface TechItem {
     name: string

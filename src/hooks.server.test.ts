@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { decryptToken, encryptToken } from '@/lib/server/crypto'
+import { decryptToken, encryptToken } from '#/lib/server/crypto'
 
 const mockLoadFromCookie = vi.fn()
 const mockExportToCookie = vi.fn(() => 'pb_auth=mock-cookie')

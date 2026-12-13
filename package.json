@@ -6,6 +6,11 @@
   },
   "version": "0.0.2",
   "type": "module",
+  "imports": {
+    "#/*.svelte": "./src/*.svelte",
+    "#/*.css": "./src/*.css",
+    "#/*": "./src/*.ts"
+  },
   "scripts": {
     "dev": "docker compose up -d pocketbase && vite dev",
     "logs": "docker compose logs -f pocketbase",

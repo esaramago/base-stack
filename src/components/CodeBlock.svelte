@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Grid from '@/components/Grid.svelte'
+  import Grid from '#/components/Grid.svelte'
   import '@awesome.me/webawesome/dist/components/copy-button/copy-button.js'
 
   // Component properties

@@ -2,11 +2,11 @@
   import { page } from '$app/state'
   import type { Snippet } from 'svelte'
   import '@awesome.me/webawesome/dist/components/drawer/drawer.js'
-  import ConfirmDialog from '@/components/ConfirmDialog.svelte'
-  import Grid from '@/components/Grid.svelte'
+  import ConfirmDialog from '#/components/ConfirmDialog.svelte'
+  import Grid from '#/components/Grid.svelte'
   import Logo from './Logo.svelte'
-  import { onlySelf } from '@/lib/events'
-  import type { NavItem } from '@/types/navigation'
+  import { onlySelf } from '#/lib/events'
+  import type { NavItem } from '#/types/navigation'
 
   interface Props {
     items?: NavItem[]

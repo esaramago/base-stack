@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Grid from '@/components/Grid.svelte'
-  import Logo from '@/components/Logo.svelte'
+  import Grid from '#/components/Grid.svelte'
+  import Logo from '#/components/Logo.svelte'
 
   interface Props {
     showMenuButton?: boolean

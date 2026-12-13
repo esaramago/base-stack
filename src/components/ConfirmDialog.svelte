@@ -2,8 +2,8 @@
   import { enhance } from '$app/forms'
   import type { Snippet } from 'svelte'
   import '@awesome.me/webawesome/dist/components/dialog/dialog.js'
-  import Grid from '@/components/Grid.svelte'
-  import { onlySelf } from '@/lib/events'
+  import Grid from '#/components/Grid.svelte'
+  import { onlySelf } from '#/lib/events'
 
   type ButtonVariant = 'brand' | 'neutral' | 'success' | 'warning' | 'danger'
 

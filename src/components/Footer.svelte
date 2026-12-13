@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Grid from '@/components/Grid.svelte'
-  import { WEBSITE_TITLE } from '@/lib/config'
+  import Grid from '#/components/Grid.svelte'
+  import { WEBSITE_TITLE } from '#/lib/config'
 </script>
 
 <div class="l-container">

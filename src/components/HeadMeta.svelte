@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_BASE_URL } from '$app/env/public'
-  import { WEBSITE_TITLE } from '@/lib/config'
+  import { WEBSITE_TITLE } from '#/lib/config'
 
   interface Props {
     title?: string

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import type { Spacing, Break, Justify, Align, Direction } from '@/types/grid'
+  import type { Spacing, Break, Justify, Align, Direction } from '#/types/grid'
 
   interface Props {
     tag?: keyof HTMLElementTagNameMap

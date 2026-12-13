@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Grid from '@/components/Grid.svelte'
-  import CodeBlock from '@/components/CodeBlock.svelte'
-  import HeadMeta from '@/components/HeadMeta.svelte'
+  import Grid from '#/components/Grid.svelte'
+  import CodeBlock from '#/components/CodeBlock.svelte'
+  import HeadMeta from '#/components/HeadMeta.svelte'
   import '@awesome.me/webawesome/dist/components/callout/callout.js'
 
   // Code snippets displayed on the page

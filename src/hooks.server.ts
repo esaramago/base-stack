@@ -1,6 +1,6 @@
 import PocketBase from 'pocketbase'
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks'
-import { assertEncryptionConfig, decryptToken, encryptToken } from '@/lib/server/crypto'
+import { assertEncryptionConfig, decryptToken, encryptToken } from '#/lib/server/crypto'
 
 const POCKETBASE_URL = process.env.POCKETBASE_URL || 'http://127.0.0.1:8090'
 

@@ -8,10 +8,6 @@ export default defineConfig({
   plugins: [
     sveltekit({
       adapter: adapter(),
-      alias: {
-        '@': 'src',
-        '@/*': 'src/*'
-      },
       preprocess: vitePreprocess()
     })
   ],
